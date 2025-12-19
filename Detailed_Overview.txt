@@ -1,0 +1,63 @@
+## 📌 Project Overview
+This project demonstrates a highly available, secure, and scalable enterprise network infrastructure designed in **Cisco Packet Tracer**. 
+
+The topology mimics a real-world campus network divided into multiple OSPF areas, featuring **HSRP** for gateway redundancy, **EtherChannel** for high-bandwidth links, and granular **Access Control Lists (ACLs)** for traffic engineering. It also implements disaster recovery protocols (TFTP IOS Backup) and Layer 2 security (Port Security, BPDU Guard).
+
+## 🏗️ Network Topology & Architecture
+
+The network is segmented into **4 OSPF Areas** to optimize routing tables and reduce overhead:
+
+| Area | Description | Key Technologies |
+| :--- | :--- | :--- |
+| **Area 0 (Backbone)** | Core routing layer connecting all areas. | Serial WAN Links, High-speed Routing. |
+| **Area 1 (Distribution)** | Dual Multilayer Switch block with redundancy. | **HSRP** (Active/Standby), **EtherChannel**, SVI Routing. |
+| **Area 3 (Stub/Branch)** | Branch office with Server Farm and specific hardware constraints. | **HWIC Switch Module** config, **TFTP Server**, Complex ACLs. |
+| **Area 4 (Remote)** | Remote office with daisy-chained switches. | **Router-on-a-Stick** (Sub-interfaces), VLAN Trunking. |
+
+## 🚀 Key Features Implemented
+
+### 1. Advanced Routing & Switching
+* **Multi-Area OSPF:** configured with proper area IDs (0, 1, 3, 4) and router-IDs.
+* **Inter-VLAN Routing:** Implemented using **SVIs** (Switch Virtual Interfaces) on Multilayer switches and **Router-on-a-Stick** on standard routers.
+* **EtherChannel (LACP/PAgP):** Bundled physical links to increase bandwidth and provide link redundancy between switches.
+
+### 2. High Availability (Redundancy)
+* **HSRP (Hot Standby Router Protocol):** Configured in Area 1.
+    * *Virtual Gateway IP:* `192.168.10.62`
+    * *Behavior:* If the Master MLS fails, the Standby MLS instantly takes over traffic without user disruption.
+* **Rapid-PVST+:** Enabled on all switches to ensure sub-second convergence times for Spanning Tree.
+
+### 3. Network Security (Layer 2 & Layer 3)
+* **Access Control Lists (ACLs):**
+    * **Border Control:** Enforces a "VIP Only" policy. Only specific designated PCs (VIPs) can access the internet/other areas.
+    * **Return Traffic Logic:** Custom rules allow restricted PCs to reply to requests from VIPs but block them from initiating outbound connections.
+* **Port Security:** "Sticky" MAC address learning enabled on Access ports to prevent unauthorized device connections.
+* **BPDU Guard:** Enabled to instantly shut down ports if a rogue switch is detected.
+* **Device Hardening:** Encrypted passwords (`enable secret`), Console/VTY timeouts, and banner messages.
+
+### 4. Network Services & Management
+* **DHCP:** Dynamic IP allocation configured on routers/switches for all VLANs.
+* **Disaster Recovery:** Automated **TFTP Backups** of Router IOS images to a central server in Area 3.
+* **Remote Management:** Telnet enabled on all devices with specific Management VLANs.
+
+## 🛠️ Technology Stack
+* **Simulation Tool:** Cisco Packet Tracer (v8.2 or higher recommended)
+* **Protocols:** OSPFv2, HSRP, DHCP, TFTP, STP (Rapid-PVST), LACP, 802.1Q.
+
+## 🔐 Credentials
+To access the CLI of any device in this topology:
+* **Enable Secret:** `cisco`
+* **Console Password:** `cisco`
+* **Telnet/VTY Password:** `cisco`
+
+## ⚙️ How to Run
+1.  Download the `.pkt` file from this repository.
+2.  Open it with **Cisco Packet Tracer**.
+3.  Allow the network ~30 seconds to converge (OSPF neighbors & STP).
+4.  **Verification:**
+    * Open **PC0 (Area 1 VIP)** and ping **Server1 (Area 3)**. -> *Success*
+    * Open **PC1 (Area 1 Blocked)** and ping **Server1**. -> *Destination Unreachable (ACL Logic)*
+    * Check Router redundancy by deleting the link to the Master MLS in Area 1; traffic will seamlessly switch to the Standby.
+
+---
+*Created by Salah-Ud-Din Nasir
